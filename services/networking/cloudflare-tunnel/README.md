@@ -30,3 +30,30 @@ Cloudflare Tunnel creates an encrypted outbound-only tunnel between your local e
    docker compose up -d
    ```
 8. In the Cloudflare dashboard, add **Public Hostnames** pointing to your local services (e.g. `jellyfin.yourdomain.com` -> `http://192.168.1.100:8096`).
+
+---
+
+## Android Gateway Tunnel (Rooted OnePlus 6T / Magisk)
+
+A secondary remotely-managed `cloudflared` tunnel (`OnePlus-6T`) runs directly on the rooted OnePlus 6T Tailscale gateway (`aarch64`, Android 14) as a Magisk module so the gateway dashboard remains reachable even if TrueNAS is offline.
+
+### Module Layout & Runtime Paths
+
+| Path | Purpose |
+| :--- | :--- |
+| `/data/adb/modules/cloudflared/bin/cloudflared` | Static `cloudflared-linux-arm64` binary |
+| `/data/adb/modules/cloudflared/system/etc/resolv.conf` | Magisk systemless DNS resolver overlay (`1.1.1.1`, `8.8.8.8`) |
+| `/data/adb/modules/cloudflared/service.sh` | Boot service waiting for `sys.boot_completed=1` and `tailscale0` IPv4 |
+| `/data/adb/cloudflared/token` | Tunnel token file (`chmod 600`) |
+| `/data/adb/cloudflared/cloudflared.log` | Runtime log output |
+
+### Android Runtime Notes
+
+- Run with `--no-autoupdate` and `SSL_CERT_DIR=/apex/com.android.conscrypt/cacerts` so Go's TLS client uses Android's system CA bundle.
+- Static Linux Go binaries require `/etc/resolv.conf`, which Android omits by default. The Magisk `system/etc/resolv.conf` overlay supplies it after reboot, and `service.sh` falls back to an isolated `unshare -m` `tmpfs` mount on `/system/etc` when starting live without rebooting.
+
+### Ingress, Cloudflare Access & Homepage
+
+- **Public Hostname:** `oneplus.<YOUR_DOMAIN>` -> `http://<TAILSCALE_IP>:8080` (`tailscale-dash`, bound strictly to `tailscale0`).
+- **Zero Trust Access Policy:** Protected by a Cloudflare Access self-hosted application (`24h` session, One-Time PIN email allow policy for the owner's email).
+- **Homepage Link:** Listed under **Network & Security** -> **Phone Gateway** in Homepage's `services.yaml` pointing to `https://oneplus.<YOUR_DOMAIN>`.

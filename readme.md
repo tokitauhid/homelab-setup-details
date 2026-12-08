@@ -126,7 +126,7 @@ All port mappings are conflict-free. Ports marked with `*` are customized for th
 | :--- | :--- | :--- | :--- | :--- |
 | **Networking** | **AdGuard Home** | Network-wide ad blocker and local DNS server | `53`, `8080`* | [View Guide](./services/networking/adguard-home/README.md) |
 | **Networking** | **Tailscale** | Mesh VPN node, subnet router & exit node | `host` | [View Guide](./services/networking/tailscale/README.md) |
-| **Networking** | **Cloudflare Tunnel** | Zero-trust public egress without router port-forwarding | `none` | [View Guide](./services/networking/cloudflare-tunnel/README.md) |
+| **Networking** | **Cloudflare Tunnel** | Zero-trust public egress without router port-forwarding (TrueNAS + OnePlus 6T Magisk gateway with Access OTP) | `none` | [View Guide](./services/networking/cloudflare-tunnel/README.md) |
 | **Media** | **Jellyfin** | Media server for movies, TV shows, and music | `8096` | [View Guide](./services/media/jellyfin/README.md) |
 | **Media (Audio)** | **TrueNAS Audio Stack** | AirPlay (`7000`), DLNA Renderer & Spotify Connect sharing ALSA `dmix` | `7000`, `host` | [View Guide](./services/media/audio-stack/README.md) |
 | **Media** | **qBittorrent** | Torrent client sharing `/mnt/Jellyfin` for hardlinks | `8090`*, `6881` | [View Guide](./services/media/qbittorrent/README.md) |
