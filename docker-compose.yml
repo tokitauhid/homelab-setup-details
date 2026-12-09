@@ -1,7 +1,7 @@
 # ==============================================================================
 # TrueNAS Homelab: Master Docker Compose Specification
 # ==============================================================================
-# All 42 services organized in a unified, sanitized compose specification.
+# All 41 services organized in a unified, sanitized compose specification.
 # Each service can also be deployed independently from its folder in ./services/
 #
 # Usage:
@@ -587,23 +587,6 @@ services:
     volumes:
       - ${VSCODE_CONFIG_DIR:-/mnt/main_pool/Docker_Configs/vscode}:/config
       - ${VSCODE_WORKSPACE_DIR:-/mnt/main_pool/user}:/config/workspace
-    networks:
-      - homelab_network
-
-  qdirstat:
-    image: lscr.io/linuxserver/qdirstat:latest
-    container_name: qdirstat
-    restart: unless-stopped
-    ports:
-      - "${QDIRSTAT_HTTP_PORT:-3010}:3000/tcp"
-      - "${QDIRSTAT_HTTPS_PORT:-3011}:3001/tcp"
-    environment:
-      - PUID=${PUID:-568}
-      - PGID=${PGID:-568}
-      - TZ=${TZ:-Asia/Dhaka}
-    volumes:
-      - ${DOCKER_ROOT:-~/docker}/qdirstat/config:/config
-      - ${DATA_ROOT:-/data}:/Jellyfin_Pool
     networks:
       - homelab_network
 

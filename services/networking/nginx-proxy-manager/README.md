@@ -78,5 +78,4 @@ nginx-proxy-manager/
    | `speedtest.home.yourdomain.com` | `http://<SERVER_IP>:8440` |
    | `crafty.home.yourdomain.com` | `https://<SERVER_IP>:8443` |
    | `firefox.home.yourdomain.com` | `http://<SERVER_IP>:3001` |
-   | `qdirstat.home.yourdomain.com` | `http://<SERVER_IP>:3010` |
    | `vscode.home.yourdomain.com` | `http://<SERVER_IP>:3020` |

@@ -1,6 +1,6 @@
 # Azure Cloud VPS (Off-Site Watchdog & Relay)
 
-An off-site Microsoft Azure virtual machine running Ubuntu 24.04 LTS (`eastasia`) that hosts external uptime monitoring for the TrueNAS homelab and public services, a self-hosted RustDesk ID/relay server, and Dockge stack management.
+An off-site Microsoft Azure virtual machine running Ubuntu 24.04 LTS (`eastasia`) that hosts external uptime monitoring for the TrueNAS homelab and public services alongside Dockge stack management.
 
 ---
 
@@ -33,12 +33,5 @@ tailscale up --accept-routes --accept-dns=false
 
 | Service | Image | Port(s) | Purpose | Guide |
 | :--- | :--- | :--- | :--- | :--- |
-| **Uptime Kuma v2** | `louislam/uptime-kuma:2` | `80->3001/tcp` | External homelab watchdog & status page (30 monitors across 6 groups) | [View Guide](./uptime-kuma/README.md) |
-| **RustDesk Server (`hbbs` / `hbbr`)** | `rustdesk/rustdesk-server:latest` | `21115-21119/tcp`, `21116/udp` (`host`) | Self-hosted remote desktop ID & relay server | [View Guide](./rustdesk/README.md) |
+| **Uptime Kuma v2** | `louislam/uptime-kuma:2` | `80->3001/tcp` | External homelab watchdog & status page (26 monitors across 5 groups) | [View Guide](./uptime-kuma/README.md) |
 | **Dockge** | `louislam/dockge:1` | `5001/tcp` | Docker Compose stack manager for `/opt/stacks` | [View Guide](./dockge/README.md) |
-
-### Archived / Stopped Services
-
-| Service | Image | Port(s) | Status | Guide |
-| :--- | :--- | :--- | :--- | :--- |
-| **wg-easy** | `ghcr.io/wg-easy/wg-easy` | `51820/udp`, `51821/tcp` | Stopped (`Exited`); superseded by Tailscale mesh VPN | [View Guide](./wg-easy/README.md) |

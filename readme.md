@@ -34,8 +34,6 @@ A modular, CPU-optimized, fully self-hosted home server running on **TrueNAS Com
         │ (Zero-Trust Ingress)  │  │ (Azure)       │  │ (Subnet Router + Exit)│
         └───────────┬───────────┘  │ Uptime Kuma 2 │  └───────────┬───────────┘
                     │              │ (:80)         │              │
-                    │              │ RustDesk      │              │
-                    │              │ (:21115-21119)│              │
                     │              │ Dockge (:5001)│              │
                     │              └───────┬───────┘              │
                     │                      └──────────┬───────────┘
@@ -58,10 +56,10 @@ A modular, CPU-optimized, fully self-hosted home server running on **TrueNAS Com
    │                           FlareSolverr (:8191) ── Seerr (:5055)               │
    │                                                                               │
    ├── [Dashboards & Utils] ─► Dockge (:31014) ── Homepage (:3000)                 │
-   │                           Firefox (:3001, :3002) ── QDirStat (:3010, :3011)   │
-   │                           VS Code (:3020, :3021) ── Dozzle (:8888)            │
-   │                           Watchtower (03:00 cron) ── Syncthing (:8384)        │
-   │                           Speedtest (:8440, :8444) ── iPerf3 (:5201)          │
+   │                           Firefox (:3001, :3002) ── VS Code (:3020, :3021)    │
+   │                           Dozzle (:8888) ── Watchtower (03:00 cron)           │
+   │                           Syncthing (:8384) ── Speedtest (:8440, :8444)       │
+   │                           iPerf3 (:5201)                                      │
    │                                                                               │
    └── [Gaming] ─────────────► Crafty Controller (:8443, :8000, :25565-25570,      │
                                :19132/udp) ── Playit Tunnel                        │
@@ -93,9 +91,7 @@ homelab-setup-details/
     │
     ├── cloud-vps/                                # [Guide](./services/cloud-vps/README.md)
     │   ├── dockge/                               # [Guide](./services/cloud-vps/dockge/README.md)
-    │   ├── uptime-kuma/                          # [Guide](./services/cloud-vps/uptime-kuma/README.md)
-    │   ├── rustdesk/                             # [Guide](./services/cloud-vps/rustdesk/README.md)
-    │   └── wg-easy/                              # [Guide](./services/cloud-vps/wg-easy/README.md)
+    │   └── uptime-kuma/                          # [Guide](./services/cloud-vps/uptime-kuma/README.md)
     │
     ├── media/
     │   ├── audio-stack/                          # [Guide](./services/media/audio-stack/README.md)
@@ -116,7 +112,6 @@ homelab-setup-details/
     │   ├── syncthing/                            # [Guide](./services/utilities/syncthing/README.md)
     │   ├── firefox/                              # [Guide](./services/utilities/firefox/README.md)
     │   ├── vscode/                               # [Guide](./services/utilities/vscode/README.md)
-    │   ├── qdirstat/                             # [Guide](./services/utilities/qdirstat/README.md)
     │   ├── dozzle/                               # [Guide](./services/utilities/dozzle/README.md)
     │   ├── watchtower/                           # [Guide](./services/utilities/watchtower/README.md)
     │   ├── speedtest-tracker/                    # [Guide](./services/utilities/speedtest-tracker/README.md)
@@ -157,7 +152,6 @@ All port mappings are conflict-free. Ports marked with `*` are customized for th
 | **Utility** | **Dockge** | TrueNAS Compose stack manager (`ix-dockge`) | `31014` | — |
 | **Utility** | **Homepage** | Unified dashboard with real-time Docker widgets | `3000` | [View Guide](./services/utilities/homepage/README.md) |
 | **Utility** | **Firefox** | Sandboxed containerized browser over WebRTC | `3001`*, `3002`* | [View Guide](./services/utilities/firefox/README.md) |
-| **Utility** | **QDirStat** | Graphical disk usage analyzer for `/mnt/Jellyfin` *(created / on-demand)* | `3010`*, `3011`* | [View Guide](./services/utilities/qdirstat/README.md) |
 | **Utility** | **VS Code** | Full desktop VS Code over Selkies WebRTC with native Account Sync | `3020`*, `3021`* | [View Guide](./services/utilities/vscode/README.md) |
 | **Utility** | **Dozzle** | Real-time web Docker container log viewer | `8888`* | [View Guide](./services/utilities/dozzle/README.md) |
 | **Utility** | **Watchtower** | Automated daily Docker image updater (`03:00` cron) | `cron` | [View Guide](./services/utilities/watchtower/README.md) |
@@ -173,8 +167,7 @@ Hosted off-site on an Ubuntu 24.04 LTS Azure VM (`eastasia`) connected via Tails
 
 | Category | Service | Description | Port(s) | Folder Guide |
 | :--- | :--- | :--- | :--- | :--- |
-| **Cloud VPS** | **Uptime Kuma v2** | External homelab watchdog & status page (30 monitors across 6 groups) | `80` (`3001`) | [View Guide](./services/cloud-vps/uptime-kuma/README.md) |
-| **Cloud VPS** | **RustDesk Server (`hbbs`/`hbbr`)** | Self-hosted remote desktop ID & relay server | `21115-21119/tcp`, `21116/udp` (`host`) | [View Guide](./services/cloud-vps/rustdesk/README.md) |
+| **Cloud VPS** | **Uptime Kuma v2** | External homelab watchdog & status page (26 monitors across 5 groups) | `80` (`3001`) | [View Guide](./services/cloud-vps/uptime-kuma/README.md) |
 | **Cloud VPS** | **Dockge (Azure)** | Docker Compose stack manager for `/opt/stacks` | `5001` | [View Guide](./services/cloud-vps/dockge/README.md) |
 
 ### Optional / Archived Stack Templates
@@ -193,7 +186,6 @@ Preserved under `services/` and `docker-compose.yml` as ready-to-deploy template
 | **Utility** | **Homarr** | Customizable drag-and-drop dashboard with icons | `7575` | [View Guide](./services/utilities/homarr/README.md) |
 | **Utility** | **NextExplorer** | Web-based file browser and remote server manager | `8085`* | [View Guide](./services/utilities/nextexplorer/README.md) |
 | **Gaming** | **Redroid** | Android-in-a-container emulation via ADB/Scrcpy | `5555` | [View Guide](./services/gaming/redroid/README.md) |
-| **Cloud VPS** | **wg-easy (Azure VPS)** | WireGuard VPN server with web UI *(stopped / superseded by Tailscale)* | `51820/udp`, `51821` | [View Guide](./services/cloud-vps/wg-easy/README.md) |
 
 ---
 
