@@ -58,3 +58,4 @@ A secondary remotely-managed `cloudflared` tunnel (`OnePlus-6T`) runs directly o
 - **Public Hostname:** `oneplus.<YOUR_DOMAIN>` -> `http://<TAILSCALE_IP>:8080` (`tailscale-dash`, bound strictly to `tailscale0`).
 - **Zero Trust Access Policy:** Protected by a Cloudflare Access self-hosted application (`24h` session, One-Time PIN email allow policy for the owner's email).
 - **Homepage Link:** Listed under **Network & Security** -> **Phone Gateway** in Homepage's `services.yaml` pointing to `https://oneplus.<YOUR_DOMAIN>`.
+- **Dashboard Watchdog & Logs:** `tailscale-dash` exposes a read-only `gateway-watchdog` status card and a full Phone Logs viewer (`logcat`, `dmesg`, `magisk`, daemon logs, Copy/Download/Bundle with automatic token redaction).
