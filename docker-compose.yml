@@ -1,7 +1,7 @@
 # ==============================================================================
 # TrueNAS Homelab: Master Docker Compose Specification
 # ==============================================================================
-# All 41 services organized in a unified, sanitized compose specification.
+# All 42 services organized in a unified, sanitized compose specification.
 # Each service can also be deployed independently from its folder in ./services/
 #
 # Usage:
@@ -23,7 +23,7 @@ services:
       - "${NPM_HTTPS_PORT:-443}:443"
     environment:
       TZ: ${TZ:-Asia/Dhaka}
-      DISABLE_IPV6: "false"
+      DISABLE_IPV6: "${NPM_DISABLE_IPV6:-true}"
     volumes:
       - ${DOCKER_ROOT:-~/docker}/npm/data:/data
       - ${DOCKER_ROOT:-~/docker}/npm/letsencrypt:/etc/letsencrypt
@@ -94,6 +94,21 @@ services:
     command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN:-}
     environment:
       - TUNNEL_TOKEN=${CLOUDFLARE_TUNNEL_TOKEN:-}
+    networks:
+      - homelab_network
+
+  bield:
+    image: ghcr.io/manasseh-fikadu/bield:latest
+    container_name: bield
+    restart: unless-stopped
+    ports:
+      - "${BIELD_PORT:-4700}:4700/tcp"
+    environment:
+      - TZ=${TZ:-Asia/Dhaka}
+      - BIELD_HOSTNAME=${BIELD_HOSTNAME:-bield}
+      - BIELD_SETUP_LISTEN=0.0.0.0:4700
+    volumes:
+      - bield-data:/data
     networks:
       - homelab_network
 
@@ -707,6 +722,9 @@ services:
       - ${DOCKER_ROOT:-~/docker}/redroid/data:/data
     networks:
       - homelab_network
+
+volumes:
+  bield-data: {}
 
 networks:
   homelab_network:

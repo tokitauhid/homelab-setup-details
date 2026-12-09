@@ -27,20 +27,27 @@ A modular, CPU-optimized, fully self-hosted home server running on **TrueNAS Com
 
 ```
                     ┌───────────────── Internet ─────────────────┐
-                    │                                             │
-                    ▼                                             ▼
-        ┌───────────────────────┐                     ┌───────────────────────┐
-        │ Cloudflare Tunnel     │                     │ Tailscale Mesh VPN    │
-        │ (Zero-Trust Ingress)  │                     │ (Subnet Router + Exit)│
-        └───────────┬───────────┘                     └───────────┬───────────┘
-                    │                                             │
-                    └──────────────────────┬──────────────────────┘
+                    │                      │                      │
+                    ▼                      ▼                      ▼
+        ┌───────────────────────┐  ┌───────────────┐  ┌───────────────────────┐
+        │ Cloudflare Tunnel     │  │ Cloud VPS     │  │ Tailscale Mesh VPN    │
+        │ (Zero-Trust Ingress)  │  │ (Azure)       │  │ (Subnet Router + Exit)│
+        └───────────┬───────────┘  │ Uptime Kuma 2 │  └───────────┬───────────┘
+                    │              │ (:80)         │              │
+                    │              │ RustDesk      │              │
+                    │              │ (:21115-21119)│              │
+                    │              │ Dockge (:5001)│              │
+                    │              └───────┬───────┘              │
+                    │                      └──────────┬───────────┘
+                    └──────────────────────┬──────────┘
                                            │
  ─────────────── LAN Subnet 192.168.0.0/24 ┼ ──────────────────────────────────────────
                                            │
    ┌───────────────────────────────────────┴───────────────────────────────────────┐
    │                                                                               │
-   ├── [DNS & Security] ─────► AdGuard Home (:53, :8080) ── Vaultwarden (:8222)    │
+   ├── [DNS & Security] ─────► Nginx Proxy Manager (:80, :81, :443)                │
+   │                           AdGuard Home (:53, :8080) ── Vaultwarden (:8222)    │
+   │                           Bield (:4700)                                       │
    │                                                                               │
    ├── [Media & Audio] ──────► Jellyfin (:8096) ── qBittorrent (:8090, :6881)      │
    │                           QUI (:7476)                                         │
@@ -81,7 +88,14 @@ homelab-setup-details/
     │   ├── pihole/                               # [Guide](./services/networking/pihole/README.md)
     │   ├── adguard-home/                         # [Guide](./services/networking/adguard-home/README.md)
     │   ├── tailscale/                            # [Guide](./services/networking/tailscale/README.md)
+    │   ├── bield/                                # [Guide](./services/networking/bield/README.md)
     │   └── cloudflare-tunnel/                    # [Guide](./services/networking/cloudflare-tunnel/README.md)
+    │
+    ├── cloud-vps/                                # [Guide](./services/cloud-vps/README.md)
+    │   ├── dockge/                               # [Guide](./services/cloud-vps/dockge/README.md)
+    │   ├── uptime-kuma/                          # [Guide](./services/cloud-vps/uptime-kuma/README.md)
+    │   ├── rustdesk/                             # [Guide](./services/cloud-vps/rustdesk/README.md)
+    │   └── wg-easy/                              # [Guide](./services/cloud-vps/wg-easy/README.md)
     │
     ├── media/
     │   ├── audio-stack/                          # [Guide](./services/media/audio-stack/README.md)
@@ -124,8 +138,10 @@ All port mappings are conflict-free. Ports marked with `*` are customized for th
 
 | Category | Service | Description | Port(s) | Folder Guide |
 | :--- | :--- | :--- | :--- | :--- |
+| **Networking** | **Nginx Proxy Manager** | Reverse proxy, wildcard Let's Encrypt SSL & local HTTPS routing | `80`, `81`, `443` | [View Guide](./services/networking/nginx-proxy-manager/README.md) |
 | **Networking** | **AdGuard Home** | Network-wide ad blocker and local DNS server | `53`, `8080`* | [View Guide](./services/networking/adguard-home/README.md) |
 | **Networking** | **Tailscale** | Mesh VPN node, subnet router & exit node | `host` | [View Guide](./services/networking/tailscale/README.md) |
+| **Networking** | **Bield** | Self-hosted Tailscale tailnet control plane & node monitor | `4700` | [View Guide](./services/networking/bield/README.md) |
 | **Networking** | **Cloudflare Tunnel** | Zero-trust public egress without router port-forwarding (TrueNAS + OnePlus 6T Magisk gateway with Access OTP) | `none` | [View Guide](./services/networking/cloudflare-tunnel/README.md) |
 | **Media** | **Jellyfin** | Media server for movies, TV shows, and music | `8096` | [View Guide](./services/media/jellyfin/README.md) |
 | **Media (Audio)** | **TrueNAS Audio Stack** | AirPlay (`7000`), DLNA Renderer & Spotify Connect sharing ALSA `dmix` | `7000`, `host` | [View Guide](./services/media/audio-stack/README.md) |
@@ -151,13 +167,22 @@ All port mappings are conflict-free. Ports marked with `*` are customized for th
 | **Utility** | **iPerf3 Server** | LAN throughput and bandwidth testing | `5201` | [View Guide](./services/utilities/iperf3/README.md) |
 | **Gaming** | **Crafty Controller** | Minecraft server management panel + Playit tunnel | `8443`, `8000`, `25565-25570`, `19132` | [View Guide](./services/gaming/crafty-minecraft/README.md) |
 
+### Active Cloud VPS Services (Azure `Standard_B2ats_v2`)
+
+Hosted off-site on an Ubuntu 24.04 LTS Azure VM (`eastasia`) connected via Tailscale (`azure-watchdog` with `--accept-routes --accept-dns=false`). See the [Cloud VPS Guide](./services/cloud-vps/README.md) for host details.
+
+| Category | Service | Description | Port(s) | Folder Guide |
+| :--- | :--- | :--- | :--- | :--- |
+| **Cloud VPS** | **Uptime Kuma v2** | External homelab watchdog & status page (30 monitors across 6 groups) | `80` (`3001`) | [View Guide](./services/cloud-vps/uptime-kuma/README.md) |
+| **Cloud VPS** | **RustDesk Server (`hbbs`/`hbbr`)** | Self-hosted remote desktop ID & relay server | `21115-21119/tcp`, `21116/udp` (`host`) | [View Guide](./services/cloud-vps/rustdesk/README.md) |
+| **Cloud VPS** | **Dockge (Azure)** | Docker Compose stack manager for `/opt/stacks` | `5001` | [View Guide](./services/cloud-vps/dockge/README.md) |
+
 ### Optional / Archived Stack Templates
 
 Preserved under `services/` and `docker-compose.yml` as ready-to-deploy templates (not currently running on TrueNAS):
 
 | Category | Service | Description | Template Port(s) | Folder Guide |
 | :--- | :--- | :--- | :--- | :--- |
-| **Networking** | **Nginx Proxy Manager** | Reverse proxy, SSL cert automation & local routing | `80`, `81`, `443` | [View Guide](./services/networking/nginx-proxy-manager/README.md) |
 | **Networking** | **Pi-hole** | Alternative network-wide ad blocker and DNS resolver | `53`, `8053`* | [View Guide](./services/networking/pihole/README.md) |
 | **Media (Arr)** | **Lidarr** | Music collection management | `8686` | [View Guide](./services/media/arr-stack/README.md) |
 | **Media (Arr)** | **Ombi** | Alternative request portal and user management | `3579` | [View Guide](./services/media/arr-stack/README.md) |
@@ -168,6 +193,7 @@ Preserved under `services/` and `docker-compose.yml` as ready-to-deploy template
 | **Utility** | **Homarr** | Customizable drag-and-drop dashboard with icons | `7575` | [View Guide](./services/utilities/homarr/README.md) |
 | **Utility** | **NextExplorer** | Web-based file browser and remote server manager | `8085`* | [View Guide](./services/utilities/nextexplorer/README.md) |
 | **Gaming** | **Redroid** | Android-in-a-container emulation via ADB/Scrcpy | `5555` | [View Guide](./services/gaming/redroid/README.md) |
+| **Cloud VPS** | **wg-easy (Azure VPS)** | WireGuard VPN server with web UI *(stopped / superseded by Tailscale)* | `51820/udp`, `51821` | [View Guide](./services/cloud-vps/wg-easy/README.md) |
 
 ---
 
@@ -235,7 +261,7 @@ Standard permissions on `/mnt/Jellyfin`:
 
 | Issue | Likely Cause | Recommended Resolution |
 | :--- | :--- | :--- |
-| **Port 80/443 Conflict on AdGuard Home** | TrueNAS Web UI binds host ports `80` and `443` | Map AdGuard Home Web UI to `8080:80` (already configured) |
+| **Port 80/443 Conflict on AdGuard Home** | TrueNAS Web UI binds `80`/`443` by default (moved to `:8448` so Nginx Proxy Manager can bind `80`/`443`) | Map AdGuard Home Web UI to `8080:80` (already configured) |
 | **Arr Stack Hardlink Failed** | Different volume mount points between Arr and qBittorrent | Ensure Jellyfin, qBittorrent, Radarr, Sonarr, and Bazarr all mount `/mnt/Jellyfin:/media` identically |
 | **Permission Denied in Media / Config Volume** | Ownership does not match `apps` (`568:568`) | Run `chown -R apps:apps /mnt/Jellyfin/<path>` and `chmod 2770` (dirs) / `770` (files) |
 | **Ollama Memory Pressure** | Large model (7B+) exceeding shared 16 GB RAM | Use quantized models (`llama3.2:3b`, `phi4-mini`, `gemma2:2b`) |

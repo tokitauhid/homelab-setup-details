@@ -1,0 +1,23 @@
+services:
+  bield:
+    image: ghcr.io/manasseh-fikadu/bield:latest
+    container_name: bield
+    restart: unless-stopped
+    ports:
+      - "${BIELD_PORT:-4700}:4700/tcp"
+    environment:
+      - TZ=${TZ:-Asia/Dhaka}
+      - BIELD_HOSTNAME=${BIELD_HOSTNAME:-bield}
+      - BIELD_SETUP_LISTEN=0.0.0.0:4700
+    volumes:
+      - bield-data:/data
+    networks:
+      - bield_network
+
+volumes:
+  bield-data: {}
+
+networks:
+  bield_network:
+    name: ${BIELD_NETWORK_NAME:-bield_network}
+    driver: bridge

@@ -9,7 +9,7 @@ services:
       - "${NPM_HTTPS_PORT:-443}:443"
     environment:
       TZ: ${TZ:-Asia/Dhaka}
-      DISABLE_IPV6: "false"
+      DISABLE_IPV6: "${NPM_DISABLE_IPV6:-true}"
     volumes:
       - ${NPM_DATA_DIR:-./data}:/data
       - ${NPM_LE_DIR:-./letsencrypt}:/etc/letsencrypt
