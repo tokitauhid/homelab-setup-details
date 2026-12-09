@@ -50,7 +50,8 @@ A secondary remotely-managed `cloudflared` tunnel (`OnePlus-6T`) runs directly o
 ### Android Runtime Notes
 
 - Run with `--no-autoupdate` and `SSL_CERT_DIR=/apex/com.android.conscrypt/cacerts` so Go's TLS client uses Android's system CA bundle.
-- Static Linux Go binaries require `/etc/resolv.conf`, which Android omits by default. The Magisk `system/etc/resolv.conf` overlay supplies it after reboot, and `service.sh` falls back to an isolated `unshare -m` `tmpfs` mount on `/system/etc` when starting live without rebooting.
+- Static Linux Go binaries require `/etc/resolv.conf`, which Android omits by default. The Magisk `system/etc/resolv.conf` overlay supplies it cleanly on boot.
+- **Self-Healing Watchdog (`gateway-watchdog`):** A companion Magisk module monitors LAN/WAN/daemon health via a 7-state machine, maintains kernel policy-route guards (`pref 12900` for local LAN and `pref 30500` fallback if Android drops `29998`, alongside `captive_portal_mode=0`), uses `usb/present` to distinguish real mains outages from ACCA charging coasting, and caps guarded reboots at 3 per 24 hours.
 
 ### Ingress, Cloudflare Access & Homepage
 
