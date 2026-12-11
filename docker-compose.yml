@@ -1,7 +1,7 @@
 # ==============================================================================
 # TrueNAS Homelab: Master Docker Compose Specification
 # ==============================================================================
-# All 41 services organized in a unified, sanitized compose specification.
+# All 42 services organized in a unified, sanitized compose specification.
 # Each service can also be deployed independently from its folder in ./services/
 #
 # Usage:
@@ -661,6 +661,22 @@ services:
       - ROCKET_TLS={certs="/data/ssl/cert.pem",key="/data/ssl/key.pem"}
     volumes:
       - ${VAULTWARDEN_DATA_DIR:-/mnt/main_pool/Docker_Configs/vaultwarden}:/data
+    networks:
+      - homelab_network
+
+  languagetool:
+    image: erikvl87/languagetool:latest
+    container_name: languagetool
+    restart: unless-stopped
+    ports:
+      - "${LANGUAGETOOL_PORT:-8010}:8010/tcp"
+    environment:
+      - TZ=${TZ:-Asia/Dhaka}
+      - langtool_languageModel=/ngrams
+      - Java_Xms=${LANGUAGETOOL_JAVA_XMS:-512m}
+      - Java_Xmx=${LANGUAGETOOL_JAVA_XMX:-1536m}
+    volumes:
+      - ${LANGUAGETOOL_NGRAMS_DIR:-/mnt/main_pool/Docker_Configs/languagetool/ngrams}:/ngrams:ro
     networks:
       - homelab_network
 

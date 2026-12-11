@@ -59,7 +59,7 @@ A modular, CPU-optimized, fully self-hosted home server running on **TrueNAS Com
    │                           Firefox (:3001, :3002) ── VS Code (:3020, :3021)    │
    │                           Dozzle (:8888) ── Watchtower (03:00 cron)           │
    │                           Syncthing (:8384) ── Speedtest (:8440, :8444)       │
-   │                           iPerf3 (:5201)                                      │
+   │                           iPerf3 (:5201) ── LanguageTool (:8010)              │
    │                                                                               │
    └── [Gaming] ─────────────► Crafty Controller (:8443, :8000, :25565-25570,      │
                                :19132/udp) ── Playit Tunnel                        │
@@ -116,6 +116,7 @@ homelab-setup-details/
     │   ├── watchtower/                           # [Guide](./services/utilities/watchtower/README.md)
     │   ├── speedtest-tracker/                    # [Guide](./services/utilities/speedtest-tracker/README.md)
     │   ├── vaultwarden/                          # [Guide](./services/utilities/vaultwarden/README.md)
+    │   ├── languagetool/                         # [Guide](./services/utilities/languagetool/README.md)
     │   └── iperf3/                               # [Guide](./services/utilities/iperf3/README.md)
     │
     └── gaming/
@@ -158,6 +159,7 @@ All port mappings are conflict-free. Ports marked with `*` are customized for th
 | **Utility** | **Syncthing** | Peer-to-peer file synchronization *(created / on-demand)* | `8384`, `22000`, `21027` | [View Guide](./services/utilities/syncthing/README.md) |
 | **Utility** | **Speedtest Tracker** | Automated bandwidth & latency benchmarking with graphs | `8440`*, `8444`* | [View Guide](./services/utilities/speedtest-tracker/README.md) |
 | **Utility** | **Vaultwarden** | Self-hosted Bitwarden server with automated nightly GDrive backup | `8222`* | [View Guide](./services/utilities/vaultwarden/README.md) |
+| **Utility** | **LanguageTool** | Self-hosted grammar & style checker API with English N-grams | `8010` | [View Guide](./services/utilities/languagetool/README.md) |
 | **Utility** | **iPerf3 Server** | LAN throughput and bandwidth testing | `5201` | [View Guide](./services/utilities/iperf3/README.md) |
 | **Gaming** | **Crafty Controller** | Minecraft server management panel + Playit tunnel | `8443`, `8000`, `25565-25570`, `19132` | [View Guide](./services/gaming/crafty-minecraft/README.md) |
 

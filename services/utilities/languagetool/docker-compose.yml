@@ -1,0 +1,21 @@
+services:
+  languagetool:
+    image: erikvl87/languagetool:latest
+    container_name: languagetool
+    restart: unless-stopped
+    ports:
+      - "${LANGUAGETOOL_PORT:-8010}:8010/tcp"
+    environment:
+      - TZ=${TZ:-Asia/Dhaka}
+      - langtool_languageModel=/ngrams
+      - Java_Xms=${LANGUAGETOOL_JAVA_XMS:-512m}
+      - Java_Xmx=${LANGUAGETOOL_JAVA_XMX:-1536m}
+    volumes:
+      - ${LANGUAGETOOL_NGRAMS_DIR:-/mnt/main_pool/Docker_Configs/languagetool/ngrams}:/ngrams:ro
+    networks:
+      - languagetool_network
+
+networks:
+  languagetool_network:
+    name: ${LANGUAGETOOL_NETWORK_NAME:-languagetool_network}
+    driver: bridge
